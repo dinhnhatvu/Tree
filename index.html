@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Công cụ giải nhanh Cây Nhị Phân, BST &amp; AVL</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div id="app-container">
+    <!-- LỚP PHỦ CHO NGĂN KÉO TRÊN ĐIỆN THOẠI -->
+    <div id="mobile-backdrop" class="mobile-backdrop hidden"></div>
+
+    <!-- BẢNG CHỌN BÊN TRÁI (SIDEBAR / DRAWER) -->
+    <div id="sidebar-wrapper">
+      <aside id="sidebar" aria-label="Bảng điều khiển">
+        <div class="sidebar-header">
+          <div class="brand-title">
+            <span class="brand-dot"></span>
+            <h1>BST &amp; Cây AVL</h1>
+          </div>
+          <button type="button" id="btn-close-mobile-sidebar" class="icon-close-btn mobile-only"
+            aria-label="Đóng menu">✕</button>
+        </div>
+
+        <div class="sidebar-body">
+          <!-- LOẠI CÂY: (BST) (AVL) -->
+          <div class="control-block">
+            <span class="field-label">Loại cây:</span>
+            <div class="segmented-control full-width" role="radiogroup" aria-label="Loại cây">
+              <button type="button" class="tree-type-btn active" data-type="bst">BST</button>
+              <button type="button" class="tree-type-btn" data-type="avl">AVL (Tự cân bằng)</button>
+            </div>
+          </div>
+
+          <!-- DÃY SỐ -->
+          <div class="control-block">
+            <div class="label-with-action">
+              <label class="field-label" for="array-input">Dãy số:</label>
+              <button type="button" id="btn-sync-array" class="link-btn" title="Cập nhật ô dãy số theo cây hiện tại">↻
+                Lấy từ cây</button>
+            </div>
+            <textarea id="array-input" rows="2"
+              placeholder="Ví dụ: 41 20 65 11 29 50 91 32 72 99">41 20 65 11 29 50 91 32 72 99</textarea>
+          </div>
+
+          <!-- ĐỌC DÃY LÀ -->
+          <div class="control-block">
+            <label class="field-label" for="read-mode">Đọc dãy là:</label>
+            <select id="read-mode">
+              <option value="insert" selected>Chèn lần lượt</option>
+              <option value="preorder">Chuỗi duyệt NLR (Pre-order)</option>
+              <option value="postorder">Chuỗi duyệt LRN (Post-order)</option>
+              <option value="balanced">Cân bằng tối ưu (Tự sắp xếp)</option>
+              <option value="levelorder">Theo từng mức (Level-order)</option>
+            </select>
+          </div>
+
+          <!-- NÚT DỰNG CÂY -->
+          <button type="button" id="btn-build-tree" class="btn btn-primary btn-block">
+            Dựng cây
+          </button>
+
+          <!-- MENU GẬP/MỞ: KẾT QUẢ DUYỆT (Mặc định đóng) -->
+          <div class="accordion-item" id="acc-traversal">
+            <button type="button" class="accordion-header" aria-expanded="false" data-target="acc-traversal">
+              <span class="accordion-title">Kết quả duyệt</span>
+              <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="sep-toggle-row">
+                  <span class="field-label">Dấu nối:</span>
+                  <div class="segmented-control" role="group" aria-label="Dấu phân cách">
+                    <button type="button" class="seg-btn active" data-sep=", ">Phẩy (, )</button>
+                    <button type="button" class="seg-btn" data-sep=" ">Cách</button>
+                  </div>
+                </div>
+
+                <div class="traversal-box">
+                  <div class="traversal-head">
+                    <span class="trav-tag">NLR <small>(Pre-order)</small></span>
+                    <div class="trav-actions">
+                      <button type="button" class="mini-btn btn-sim" data-order="nlr"
+                        title="Mô phỏng duyệt NLR">▶</button>
+                      <button type="button" class="mini-btn btn-copy" data-order="nlr">Copy</button>
+                    </div>
+                  </div>
+                  <div id="out-nlr" class="traversal-output">—</div>
+                </div>
+
+                <div class="traversal-box">
+                  <div class="traversal-head">
+                    <span class="trav-tag">LNR <small>(In-order)</small></span>
+                    <div class="trav-actions">
+                      <button type="button" class="mini-btn btn-sim" data-order="lnr"
+                        title="Mô phỏng duyệt LNR">▶</button>
+                      <button type="button" class="mini-btn btn-copy" data-order="lnr">Copy</button>
+                    </div>
+                  </div>
+                  <div id="out-lnr" class="traversal-output">—</div>
+                </div>
+
+                <div class="traversal-box">
+                  <div class="traversal-head">
+                    <span class="trav-tag">LRN <small>(Post-order)</small></span>
+                    <div class="trav-actions">
+                      <button type="button" class="mini-btn btn-sim" data-order="lrn"
+                        title="Mô phỏng duyệt LRN">▶</button>
+                      <button type="button" class="mini-btn btn-copy" data-order="lrn">Copy</button>
+                    </div>
+                  </div>
+                  <div id="out-lrn" class="traversal-output">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Nút thu gọn / mở bảng chọn trên desktop -->
+      <button type="button" id="btn-toggle-sidebar" title="Thu gọn / Mở bảng chọn"
+        aria-label="Thu gọn hoặc mở bảng chọn">
+        <svg id="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- VÙNG LÀM VIỆC CHÍNH -->
+    <main id="workspace">
+      <!-- THANH CÔNG CỤ TỐI GIẢN PHÍA TRÊN -->
+      <header class="top-toolbar">
+        <div class="toolbar-left">
+          <button type="button" id="btn-open-mobile-sidebar" class="tool-btn mobile-only"
+            aria-label="Mở menu">☰</button>
+          <div class="insert-group">
+            <input type="text" id="insert-node-input" placeholder="Số… (VD: 35 hoặc 15 8)"
+              aria-label="Nhập số cần thêm" />
+            <button type="button" id="btn-insert-node" class="btn btn-primary btn-sm">Thêm</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" id="btn-balance" class="tool-btn tool-accent" title="Cân bằng cây hiện tại">Cân
+            bằng</button>
+          <button type="button" id="btn-undo" class="tool-btn" title="Hoàn tác (Ctrl+Z)" disabled>Hoàn tác</button>
+          <button type="button" id="btn-clear-tree" class="tool-btn tool-danger" title="Xóa toàn bộ cây">Xóa
+            cây</button>
+
+          <!-- Dropdown Xuất ảnh -->
+          <div class="dropdown-wrap">
+            <button type="button" id="btn-export-menu" class="tool-btn" aria-haspopup="true" aria-expanded="false">
+              Xuất ảnh ▾
+            </button>
+            <div id="popover-export" class="popover-panel hidden" role="menu">
+              <div class="popover-section">
+                <span class="popover-label">Màu nền:</span>
+                <div class="segmented-control full-width">
+                  <button type="button" class="bg-btn active" data-bg="#F0F0F0">Xám đề thi</button>
+                  <button type="button" class="bg-btn" data-bg="#FFFFFF">Trắng</button>
+                </div>
+              </div>
+              <button type="button" id="btn-download-png" class="popover-action-btn">Tải ảnh PNG (2x)</button>
+              <button type="button" id="btn-copy-img" class="popover-action-btn">Copy ảnh vào Clipboard</button>
+            </div>
+          </div>
+
+          <!-- Nút Trợ giúp (?) -->
+          <div class="dropdown-wrap">
+            <button type="button" id="btn-help-menu" class="tool-btn icon-tool-btn"
+              title="Tóm tắt 3 trường hợp xóa &amp; Phép xoay AVL" aria-label="Trợ giúp">?</button>
+            <div id="popover-help" class="popover-panel popover-wide hidden">
+              <div class="help-block">
+                <h4>3 trường hợp xóa nút trong BST</h4>
+                <ul>
+                  <li><strong>TH1 (0 con - Nút lá):</strong> Gỡ bỏ trực tiếp nút đó.</li>
+                  <li><strong>TH2 (1 con):</strong> Nối cha trực tiếp với nút con duy nhất (nếu xóa gốc thì con lên làm
+                    gốc mới).</li>
+                  <li><strong>TH3 (2 con):</strong> Đổi giá trị với nút thế mạng (nhỏ nhất cây con phải hoặc lớn nhất
+                    cây con trái), sau đó xóa nút thế mạng ở vị trí cũ (quy về TH1 hoặc TH2).</li>
+                </ul>
+              </div>
+              <div class="help-block">
+                <h4>4 phép xoay cân bằng AVL (|BF| &gt; 1)</h4>
+                <ul>
+                  <li><strong>LL (BF &gt; 1, con trái ≥ 0):</strong> Xoay đơn sang phải.</li>
+                  <li><strong>RR (BF &lt; -1, con phải ≤ 0):</strong> Xoay đơn sang trái.</li>
+                  <li><strong>LR (BF &gt; 1, con trái &lt; 0):</strong> Xoay trái con trái, rồi xoay phải nút gốc nhánh.
+                  </li>
+                  <li><strong>RL (BF &lt; -1, con phải &gt; 0):</strong> Xoay phải con phải, rồi xoay trái nút gốc
+                    nhánh.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nút Cài đặt (⚙) -->
+          <div class="dropdown-wrap">
+            <button type="button" id="btn-settings-menu" class="tool-btn icon-tool-btn" title="Cài đặt"
+              aria-label="Cài đặt">⚙</button>
+            <div id="popover-settings" class="popover-panel popover-wide hidden">
+              <div class="popover-section">
+                <label class="popover-label" for="delete-strategy">Thế mạng khi xóa nút 2 con:</label>
+                <select id="delete-strategy">
+                  <option value="successor" selected>Nhỏ nhất cây con phải (Successor)</option>
+                  <option value="predecessor">Lớn nhất cây con trái (Predecessor)</option>
+                </select>
+              </div>
+              <div class="popover-section">
+                <label class="popover-label" for="balance-strategy">Chế độ nút "Cân bằng":</label>
+                <select id="balance-strategy">
+                  <option value="bottomup" selected>Xoay AVL tại chỗ (Từng bước)</option>
+                  <option value="rebuild">Dựng lại từ đầu chuẩn AVL</option>
+                </select>
+                <p class="popover-note">Xoay tại chỗ giữ cấu trúc hiện tại; dựng lại sẽ chèn từng khóa theo thứ tự AVL
+                  giáo trình.</p>
+              </div>
+              <label class="checkbox-line">
+                <input type="checkbox" id="chk-show-bf" />
+                <span>Hiện chỉ số cân bằng (BF) trên nút</span>
+              </label>
+              <label class="checkbox-line">
+                <input type="checkbox" id="chk-show-slots" />
+                <span>Hiện khe lắp tay L / R trên cây</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- KHUNG VẼ CÂY SVG -->
+      <div id="canvas-stage">
+        <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg">
+          <g id="viewport-group">
+            <g id="edges-layer"></g>
+            <g id="guide-path-layer"></g>
+            <g id="dropzones-layer"></g>
+            <g id="nodes-layer"></g>
+          </g>
+        </svg>
+
+        <div id="empty-canvas-hint" class="empty-hint hidden">
+          Cây đang trống — Nhập số ở thanh trên, bấm <strong>Dựng cây</strong>, hoặc mở <strong>Luyện tập</strong> để tự
+          lắp.
+        </div>
+
+        <!-- POPOVER XÁC NHẬN XÓA KHI BẤM VÀO MỘT NÚT TRÊN CÂY -->
+        <div id="node-action-popover" class="node-popover hidden" role="dialog" aria-label="Thao tác nút">
+          <div id="node-popover-title" class="node-popover-title">Nút 41</div>
+          <div id="node-popover-desc" class="node-popover-desc">Nút 41 có 2 con → TH3, thế mạng là 50.</div>
+          <div id="node-popover-warn" class="node-popover-warn hidden">⚠ Cây chưa đúng thứ tự BST.</div>
+          <div class="node-popover-actions">
+            <button type="button" id="btn-confirm-delete" class="btn btn-danger btn-sm">Xóa</button>
+            <button type="button" id="btn-cancel-delete" class="btn btn-secondary btn-sm">Hủy</button>
+          </div>
+        </div>
+
+        <!-- THẺ CHÚ THÍCH TRÌNH PHÁT TỪNG BƯỚC NGAY TRÊN VÙNG VẼ -->
+        <div id="step-player-card" class="step-card hidden" role="region" aria-label="Trình phát từng bước">
+          <div class="step-card-top">
+            <div class="step-meta">
+              <span id="step-op-title" class="step-op-title">Xóa nút 41</span>
+              <span id="step-counter" class="step-counter">Bước 1 / 5</span>
+            </div>
+            <div class="step-top-actions">
+              <button type="button" id="btn-toggle-before-after" class="mini-btn"
+                title="Chuyển nhanh giữa cây Trước và Sau thao tác">Trước / Sau</button>
+              <button type="button" id="btn-toggle-history" class="mini-btn" title="Xem toàn bộ lịch sử thao tác">Lịch
+                sử</button>
+              <button type="button" id="btn-close-player" class="mini-btn" title="Đóng trình phát">✕</button>
+            </div>
+          </div>
+          <div id="step-caption" class="step-caption">
+            Xác định trường hợp xóa...
+          </div>
+          <div class="step-controls">
+            <button type="button" id="btn-step-prev" class="mini-btn">◀ Trước</button>
+            <button type="button" id="btn-step-next" class="mini-btn btn-step-primary">Tiếp ▶</button>
+            <button type="button" id="btn-step-auto" class="mini-btn">Tự chạy</button>
+            <button type="button" id="btn-step-skip" class="mini-btn">Bỏ qua</button>
+          </div>
+        </div>
+
+        <!-- BẢNG LỊCH SỬ CHI TIẾT (MỞ KHI CẦN) -->
+        <div id="history-drawer" class="history-drawer hidden">
+          <div class="history-header">
+            <span>Lịch sử thao tác</span>
+            <div class="history-actions">
+              <button type="button" id="btn-clear-history" class="mini-btn">Xóa</button>
+              <button type="button" id="btn-close-history" class="mini-btn">✕</button>
+            </div>
+          </div>
+          <div id="history-list" class="history-list">
+            <div class="log-empty">Chưa có thao tác nào được ghi lại.</div>
+          </div>
+        </div>
+
+        <!-- CỤM ĐIỀU KHIỂN ZOOM & NÚT BẬT CHẾ ĐỘ LUYỆN TẬP -->
+        <div class="canvas-bottom-bar">
+          <div class="zoom-pill">
+            <button type="button" id="btn-zoom-out" class="tool-btn" title="Thu nhỏ">−</button>
+            <span id="zoom-label" class="zoom-text">100%</span>
+            <button type="button" id="btn-zoom-in" class="tool-btn" title="Phóng to">+</button>
+            <button type="button" id="btn-center" class="tool-btn" title="Căn giữa cây">Căn giữa</button>
+          </div>
+
+          <button type="button" id="btn-toggle-practice" class="practice-toggle-btn">
+            Luyện tập (Kéo bóng)
+          </button>
+        </div>
+      </div>
+
+      <!-- KHAY BÓNG KÉO THẢ (CHẾ ĐỘ LUYỆN TẬP - MẶC ĐỊNH ẨN) -->
+      <section id="ball-dock" class="hidden" aria-label="Khay bóng luyện tập">
+        <div class="dock-row">
+          <div class="dock-label-group">
+            <span class="dock-title">Chế độ luyện tập</span>
+            <span class="dock-sub">Kéo bóng thả vào khe <b>L/R</b> trên cây hoặc xếp thứ tự duyệt bên dưới</span>
+          </div>
+          <div class="quick-add-ball">
+            <input type="number" id="single-ball-input" placeholder="Số..." />
+            <button type="button" id="btn-add-single-ball" class="mini-btn">+ Bóng</button>
+            <button type="button" id="btn-reset-balls" class="mini-btn" title="Tạo lại bóng từ dãy số">Làm mới</button>
+            <button type="button" id="btn-close-practice" class="mini-btn" title="Thu gọn khay luyện tập">✕</button>
+          </div>
+        </div>
+
+        <div id="ball-pool" class="ball-pool" aria-label="Danh sách bóng"></div>
+
+        <div class="answer-bar">
+          <div class="answer-controls">
+            <span class="answer-title">Xếp duyệt:</span>
+            <select id="check-order-type" aria-label="Chọn phép duyệt">
+              <option value="nlr">NLR (Pre-order)</option>
+              <option value="lnr">LNR (In-order)</option>
+              <option value="lrn">LRN (Post-order)</option>
+            </select>
+          </div>
+          <div id="answer-dropzone" class="answer-dropzone"
+            data-placeholder="Kéo bóng vào đây (hoặc chạm đúp) để xếp đáp án..."></div>
+          <div class="answer-actions">
+            <button type="button" id="btn-check-answer" class="btn btn-primary btn-sm">Kiểm tra</button>
+            <button type="button" id="btn-clear-answer" class="btn btn-secondary btn-sm">Xóa hàng</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- HỘP THOẠI XÁC NHẬN CHUNG (VD: CÂN BẰNG CÂY LẮP TAY SAI BST) -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="confirm-modal-title">Xác nhận thao tác</h3>
+      <p id="confirm-modal-msg">Nội dung xác nhận...</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-cancel" class="btn btn-secondary btn-sm">Hủy</button>
+        <button type="button" id="btn-modal-ok" class="btn btn-primary btn-sm">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THÔNG BÁO TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
